@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>日光浴ビタミン D 推定</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-amber-50 text-slate-800 min-h-screen">
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-4xl mx-auto px-4 py-4">
+    <h1 class="text-2xl font-bold">日光浴ビタミン D 推定</h1>
+    <p class="text-sm text-rose-700 mt-1">本ツールは医学的助言ではありません。症状継続時は医療機関を受診してください。</p>
+  </div>
+</header>
+<main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+  <section class="bg-rose-50 border-2 border-rose-300 rounded-lg p-4">
+    <p class="text-rose-800 font-semibold">⚠ 医学的助言ではありません</p>
+    <p class="text-rose-700 text-sm mt-1">表示時間は簡易モデルによる参考値です。実際の合成量は雲量・服薬・年齢・皮膚状態で大きく変わります。皮膚癌リスクとの両立判断は皮膚科専門医にご相談ください。</p>
+  </section>
+
+  <section class="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+    <h2 class="font-semibold mb-3">条件入力</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+      <label class="flex flex-col text-sm">
+        <span>都市プリセット</span>
+        <select id="f-city" class="mt-1 px-2 py-1 border rounded focus:ring-2 focus:ring-amber-400">
+          <option value="43.06">札幌 (北緯 43.06°)</option>
+          <option value="35.68" selected>東京 (北緯 35.68°)</option>
+          <option value="34.69">大阪 (北緯 34.69°)</option>
+          <option value="33.59">福岡 (北緯 33.59°)</option>
+          <option value="26.21">那覇 (北緯 26.21°)</option>
+        </select>
+      </label>
+      <label class="flex flex-col text-sm">
+        <span>緯度 (°)</span>
+        <input type="number" id="f-lat" min="20" max="50" step="0.01" value="35.68" class="mt-1 px-2 py-1 border rounded focus:ring-2 focus:ring-amber-400" />
+      </label>
+      <label class="flex flex-col text-sm">
+        <span>月</span>
+        <select id="f-month" class="mt-1 px-2 py-1 border rounded focus:ring-2 focus:ring-amber-400"></select>
+      </label>
+      <label class="flex flex-col text-sm">
+        <span>時刻 (時)</span>
+        <input type="number" id="f-hour" min="6" max="18" step="1" value="12" class="mt-1 px-2 py-1 border rounded focus:ring-2 focus:ring-amber-400" />
+      </label>
+      <label class="flex flex-col text-sm">
+        <span>肌タイプ (Fitzpatrick)</span>
+        <select id="f-skin" class="mt-1 px-2 py-1 border rounded focus:ring-2 focus:ring-amber-400">
+          <option value="0.5">I (非常に色白・常に日焼)</option>
+          <option value="1" selected>II (色白・よく日焼)</option>
+          <option value="2">III (普通・時々日焼)</option>
+          <option value="4">IV (やや褐色)</option>
+          <option value="8">V (褐色)</option>
+          <option value="12">VI (黒褐色)</option>
+        </select>
+      </label>
+      <label class="flex flex-col text-sm">
+        <span>露出面積</span>
+        <select id="f-area" class="mt-1 px-2 py-1 border rounded focus:ring-2 focus:ring-amber-400">
+          <option value="1">顔のみ</option>
+          <option value="2" selected>顔+腕</option>
+          <option value="4">全身</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+    <h2 class="font-semibold mb-3">推定結果</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="p-3 bg-amber-50 border border-amber-200 rounded">
+        <div class="text-sm text-slate-600">最低必要時間</div>
+        <div class="text-3xl font-bold text-amber-700"><span id="r-min">15</span> 分</div>
+      </div>
+      <div class="p-3 bg-sky-50 border border-sky-200 rounded">
+        <div class="text-sm text-slate-600">推定 UV 指数</div>
+        <div class="text-3xl font-bold text-sky-700"><span id="r-uv">5.0</span></div>
+        <div class="text-xs text-slate-500" id="uv-warn">通常</div>
+      </div>
+      <div class="p-3 bg-emerald-50 border border-emerald-200 rounded">
+        <div class="text-sm text-slate-600">本日記録</div>
+        <div class="text-3xl font-bold text-emerald-700"><span id="r-today">0</span> 分</div>
+        <button id="btn-log" aria-label="本日に時間を加算" class="mt-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-sm focus:ring-2 focus:ring-emerald-300">+ 必要分を記録</button>
+      </div>
+    </div>
+    <details class="mt-3 text-xs text-slate-500">
+      <summary class="cursor-pointer">計算根拠（簡易モデル）</summary>
+      <div class="mt-1">月別 UV 指数 × cos(緯度補正) × 肌タイプ係数 × 露出面積係数 で「最低必要分」を算出。UV>8 は短時間で皮膚障害リスクあり。</div>
+    </details>
+  </section>
+
+  <section class="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
+    <h2 class="font-semibold mb-3">30 日記録</h2>
+    <div id="hist-box" class="text-sm"></div>
+    <div class="text-sm mt-2">月別累計: <span id="month-sum" class="font-bold">0</span> 分</div>
+    <button id="btn-clear" aria-label="記録を全削除" class="mt-2 bg-white border border-slate-300 hover:bg-slate-100 px-3 py-1 rounded text-xs focus:ring-2 focus:ring-slate-300">全削除</button>
+  </section>
+</main>
+<footer class="max-w-4xl mx-auto px-4 py-6 text-xs text-rose-700 border-t border-slate-200 mt-6">
+  ⚠ 本ツールは医学的助言ではありません。症状が継続する場合は医療機関を受診してください。
+</footer>
+<script>
+const KEY = 'vitd-sun-v1';
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+function today() { return new Date().toISOString().slice(0, 10); }
+
+// 月別 UV 指数（東京基準・正午）
+const MONTH_UV = [3, 4, 6, 8, 9, 10, 11, 11, 9, 6, 4, 3];
+
+const monthSel = document.getElementById('f-month');
+for (let m = 1; m <= 12; m++) {
+  const o = document.createElement('option');
+  o.value = m; o.textContent = m + ' 月';
+  if (m === new Date().getMonth() + 1) o.selected = true;
+  monthSel.appendChild(o);
+}
+
+document.getElementById('f-city').addEventListener('change', e => {
+  document.getElementById('f-lat').value = e.target.value;
+  render();
+});
+
+function calc() {
+  const lat = +document.getElementById('f-lat').value || 35;
+  const month = +document.getElementById('f-month').value || 6;
+  const hour = +document.getElementById('f-hour').value || 12;
+  const skin = +document.getElementById('f-skin').value || 1;
+  const area = +document.getElementById('f-area').value || 2;
+  // UV: 月別ベース × 緯度補正（35°基準・低緯度+/高緯度-） × 時刻補正
+  const latCorr = Math.cos((lat - 35) * Math.PI / 180);
+  const hourCorr = Math.max(0.1, Math.cos((hour - 12) * Math.PI / 12));
+  const uv = MONTH_UV[month - 1] * latCorr * hourCorr;
+  // 最低必要分（10 分基準・UV=5・肌 II・腕で）
+  const baseMin = 10;
+  const minNeeded = Math.max(2, Math.round(baseMin * (5 / Math.max(0.5, uv)) * skin / area));
+  return { uv: +uv.toFixed(1), minNeeded };
+}
+
+function render() {
+  const { uv, minNeeded } = calc();
+  document.getElementById('r-uv').textContent = uv;
+  document.getElementById('r-min').textContent = minNeeded;
+  const warn = uv >= 8 ? '⚠ 強い (短時間注意・日焼け止め推奨)' : uv >= 6 ? '強い' : uv >= 3 ? '中程度' : '弱い';
+  const warnEl = document.getElementById('uv-warn');
+  warnEl.textContent = warn;
+  warnEl.className = 'text-xs ' + (uv >= 8 ? 'text-rose-700 font-semibold' : uv >= 6 ? 'text-amber-700' : 'text-slate-500');
+
+  const data = load();
+  const t = today();
+  document.getElementById('r-today').textContent = data[t] || 0;
+
+  // 30 day history
+  const days = [];
+  const td = new Date();
+  let monthSum = 0;
+  const curMonth = td.toISOString().slice(0, 7);
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(td); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().slice(0, 10);
+    const m = data[ds] || 0;
+    days.push({ date: ds, min: m });
+    if (ds.startsWith(curMonth)) monthSum += m;
+  }
+  document.getElementById('month-sum').textContent = monthSum;
+
+  const maxMin = Math.max(30, ...days.map(d => d.min));
+  document.getElementById('hist-box').innerHTML = `
+    <div class="grid grid-cols-6 md:grid-cols-15 gap-1" style="grid-template-columns:repeat(15,minmax(0,1fr))">
+      ${days.map(d => `
+        <div class="text-center" title="${d.date}: ${d.min} 分">
+          <div class="h-14 flex items-end bg-slate-100 rounded">
+            <div class="w-full ${d.min >= minNeeded ? 'bg-emerald-500' : d.min > 0 ? 'bg-amber-400' : 'bg-slate-200'} rounded" style="height:${Math.min(100, d.min / maxMin * 100)}%"></div>
+          </div>
+          <div class="text-[9px] mt-0.5 text-slate-500">${d.date.slice(8)}</div>
+        </div>`).join('')}
+    </div>
+    <div class="mt-2 text-xs text-slate-500">緑=必要分達成・橙=部分達成・灰=未記録</div>`;
+}
+
+document.getElementById('btn-log').addEventListener('click', () => {
+  const { minNeeded } = calc();
+  const data = load();
+  const t = today();
+  data[t] = (data[t] || 0) + minNeeded;
+  // prune > 60 days
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 60);
+  const cs = cutoff.toISOString().slice(0, 10);
+  for (const k of Object.keys(data)) if (k < cs) delete data[k];
+  save(data);
+  render();
+});
+document.getElementById('btn-clear').addEventListener('click', () => {
+  if (confirm('全記録を削除します。よろしいですか？')) { save({}); render(); }
+});
+['f-lat', 'f-month', 'f-hour', 'f-skin', 'f-area'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+render();
+</script>
+</body>
+</html>
